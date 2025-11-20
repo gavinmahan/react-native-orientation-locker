@@ -25,6 +25,16 @@ static UIInterfaceOrientationMask _orientationMask = UIInterfaceOrientationMaskA
 
 + (void)setOrientation: (UIInterfaceOrientationMask)orientationMask {
     _orientationMask = orientationMask;
+    // Update AppDelegate orientation lock via runtime lookup
+    Class appDelegateClass = NSClassFromString(@"AppDelegate");
+    if (appDelegateClass && [appDelegateClass respondsToSelector:NSSelectorFromString(@"setOrientationLock:")]) {
+        NSMethodSignature *signature = [appDelegateClass methodSignatureForSelector:NSSelectorFromString(@"setOrientationLock:")];
+        NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:signature];
+        [invocation setSelector:NSSelectorFromString(@"setOrientationLock:")];
+        [invocation setTarget:appDelegateClass];
+        [invocation setArgument:&orientationMask atIndex:2];
+        [invocation invoke];
+    }
 }
 
 + (UIInterfaceOrientationMask)getOrientation {
